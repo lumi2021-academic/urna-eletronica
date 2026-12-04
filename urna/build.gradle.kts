@@ -38,3 +38,35 @@ tasks.jar {
 }
 
 tasks.test { useJUnitPlatform() }
+
+tasks.register<JavaExec>("configurarCandidatos") {
+    group = "application"
+    description = "Valida e configura os candidatos da eleição"
+
+    classpath = sourceSets["main"].runtimeClasspath
+    mainClass.set("com.lumi2021.urna.importador.ConfigurarCandidatos")
+
+    workingDir = projectDir
+}
+tasks.register<JavaExec>("configurarNumerosCandidatos") {
+    group = "application"
+    description = "Configura as reservas dos numeros dos candidatos"
+
+    classpath = sourceSets["main"].runtimeClasspath
+    mainClass.set(
+        "com.lumi2021.urna.importador.ConfigurarNumerosCandidatos"
+    )
+
+    workingDir = projectDir
+}
+
+tasks.register<JavaExec>("limparDadosVotacao") {
+    group = "application"
+    description = "Simula ou executa a limpeza dos dados de votacao"
+
+    classpath = sourceSets["main"].runtimeClasspath
+    mainClass.set("com.lumi2021.urna.importador.LimparDadosVotacao")
+
+    workingDir = projectDir
+}
+

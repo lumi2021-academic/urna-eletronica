@@ -57,97 +57,143 @@ public final class ConfigurarCandidatos {
 
             var candidatosRef = eleicao.collection("candidatos");
             var existentes = candidatosRef.get().get(TIMEOUT, TimeUnit.SECONDS).getDocuments();
+            
             Map<String, DocumentSnapshot> existentesPorPokemon = new HashMap<>();
-            Map<String, String> primeiroDocumentoPorNumero = new HashMap<>();
-            Set<String> numerosOcupados = new HashSet<>();
+
             for (DocumentSnapshot doc : existentes) {
                 existentesPorPokemon.put(doc.getId(), doc);
-                String cargo = doc.getString("cargo");
-                String numero = doc.getString("numero");
-                if (cargo != null && numero != null) {
-                    String chave = cargo + ":" + numero;
-                    String primeiroId = primeiroDocumentoPorNumero.putIfAbsent(chave, doc.getId());
-                    if (primeiroId != null) {
-                        throw new IllegalStateException(
-                                "Numero duplicado no banco: " + cargo + " " + numero
-                                + ". Documentos: " + primeiroId + " e " + doc.getId());
-                    }
-                    numerosOcupados.add(chave);
-                }
             }
+
             List<Pendencia> pendentes = new ArrayList<>();
-            int preservados = 0;
+            Set<String> pokemonsDoCsv = new HashSet<>();
+            Set<String> numerosDoCsv = new HashSet<>();
+
             for (Linha linha : linhas) {
-                DocumentSnapshot pokemon = db.collection("pokemons").document(linha.pokemonId())
+                DocumentSnapshot pokemon = db.collection("pokemons")
+                        .document(linha.pokemonId())
                         .get().get(TIMEOUT, TimeUnit.SECONDS);
-                if (!pokemon.exists() || !Boolean.TRUE.equals(pokemon.getBoolean("disponivel"))) {
-                    throw new IllegalStateException("Pokemon inexistente ou indisponivel: " + linha.pokemonId());
-                }
-                String partidoId = pokemon.getString("partidoId");
-                if (partidoId == null || !partidoId.equals(pokemon.getString("tipoPrimario"))) {
-                    throw new IllegalStateException("Partido inconsistente no Pokemon " + linha.pokemonId());
-                }
-                DocumentSnapshot partido = db.collection("partidos").document(partidoId)
-                        .get().get(TIMEOUT, TimeUnit.SECONDS);
-                if (!partido.exists() || !Boolean.TRUE.equals(partido.getBoolean("ativo"))) {
-                    throw new IllegalStateException("Partido inexistente ou inativo: " + partidoId);
-                }
-                String numeroPartido = partido.getString("numero");
-                if (numeroPartido == null || numeroPartido.length() != 2 ||
-                        !(linha.cargo().equals("PREFEITO") ? linha.numero().equals(numeroPartido)
-                                : linha.numero().startsWith(numeroPartido))) {
-                    throw new IllegalStateException("Numero eleitoral " + linha.numero()
-                            + " nao corresponde ao partido " + partidoId);
+
+                if (!pokemon.exists()
+                        || !Boolean.TRUE.equals(pokemon.getBoolean("disponivel"))) {
+                    throw new IllegalStateException(
+                            "Pokemon inexistente ou indisponivel: " + linha.pokemonId());
                 }
 
-                DocumentSnapshot atual = existentesPorPokemon.get(linha.pokemonId());
-                if (atual != null) {
-                    if (!linha.cargo().equals(atual.getString("cargo"))
-                            || !linha.numero().equals(atual.getString("numero"))
-                            || !partidoId.equals(atual.getString("partidoId"))
-                            || !linha.pokemonId().equals(atual.getString("pokemonId"))) {
-                        throw new IllegalStateException("Candidato " + linha.pokemonId()
-                                + " ja existe com dados diferentes. Revisar manualmente antes de mudar.");
-                    }
-                    preservados++;
-                    continue;
+                String partidoId = pokemon.getString("partidoId");
+                String tipoPrimario = pokemon.getString("tipoPrimario");
+
+                if (partidoId == null || !partidoId.equals(tipoPrimario)) {
+                    throw new IllegalStateException(
+                            "Partido inconsistente no Pokemon " + linha.pokemonId());
                 }
-                if (!numerosOcupados.add(linha.cargo() + ":" + linha.numero())) {
-                    throw new IllegalStateException("Numero ja utilizado no Firestore: " + linha.numero());
+
+                DocumentSnapshot partido = db.collection("partidos")
+                        .document(partidoId)
+                        .get().get(TIMEOUT, TimeUnit.SECONDS);
+
+                if (!partido.exists()
+                        || !Boolean.TRUE.equals(partido.getBoolean("ativo"))) {
+                    throw new IllegalStateException(
+                            "Partido inexistente ou inativo: " + partidoId);
                 }
+
+                String numeroPartido = partido.getString("numero");
+
+                String numeroEsperado = linha.cargo().equals("PREFEITO")
+                        ? numeroPartido
+                        : numeroPartido + linha.pokemonId();
+
+                if (numeroPartido == null
+                        || !linha.numero().equals(numeroEsperado)) {
+                    throw new IllegalStateException(
+                            "Numero eleitoral incorreto para Pokemon "
+                            + linha.pokemonId()
+                            + ". Esperado: " + numeroEsperado
+                            + ", recebido: " + linha.numero());
+                }
+
+                if (!pokemonsDoCsv.add(linha.pokemonId())) {
+                    throw new IllegalStateException(
+                            "Pokemon duplicado no CSV: " + linha.pokemonId());
+                }
+
+                String chaveNumero = linha.cargo() + ":" + linha.numero();
+
+                if (!numerosDoCsv.add(chaveNumero)) {
+                    throw new IllegalStateException(
+                            "Numero duplicado no CSV: " + linha.numero());
+                }
+
                 pendentes.add(new Pendencia(linha, partidoId));
             }
 
-            System.out.printf("Projeto %s, eleicao %s. %d candidatos no CSV: %d existentes, %d novos.%n",
-                    projeto, eleicaoId, linhas.size(), preservados, pendentes.size());
+            System.out.printf(
+                    "Projeto %s, eleicao %s. %d candidatos validados.%n",
+                    projeto, eleicaoId, pendentes.size());
+
+            System.out.println("\nCANDIDATOS QUE SERAO CADASTRADOS:");
+
             for (Pendencia item : pendentes) {
-                System.out.printf("NOVO: Pokemon %s -> %s (%s), partido %s%n",
-                        item.linha().pokemonId(), item.linha().cargo(), item.linha().numero(), item.partidoId());
+                System.out.printf(
+                        "Pokemon %s -> %s (%s), partido %s%n",
+                        item.linha().pokemonId(),
+                        item.linha().cargo(),
+                        item.linha().numero(),
+                        item.partidoId());
             }
+
+            List<String> removidos = existentes.stream()
+                    .map(DocumentSnapshot::getId)
+                    .filter(id -> !pokemonsDoCsv.contains(id))
+                    .toList();
+
+            System.out.println("\nDOCUMENTOS ANTIGOS QUE SERAO REMOVIDOS:");
+
+            for (String id : removidos) {
+                System.out.println("REMOVER: " + id);
+            }
+
+            System.out.printf(
+                    "\nResumo: %d candidatos novos/atualizados, %d documentos removidos.%n",
+                    pendentes.size(), removidos.size());
+
             if (!gravar) {
-                System.out.println("SIMULACAO: nenhuma alteracao. Use --gravar somente apos revisar a lista.");
+                System.out.println(
+                        "\nSIMULACAO: nenhuma alteracao foi realizada no Firebase.");
+                System.out.println("Revise os dados antes de usar --gravar.");
                 return;
             }
-            if (pendentes.isEmpty()) {
-                System.out.println("Nenhum candidato novo a criar.");
-                return;
-            }
+
             WriteBatch lote = db.batch();
+
             for (Pendencia item : pendentes) {
                 Linha c = item.linha();
-                lote.create(candidatosRef.document(c.pokemonId()), Map.of(
-                        "pokemonId", c.pokemonId(), "partidoId", item.partidoId(),
-                        "cargo", c.cargo(), "numero", c.numero(),
-                        "ativo", true, "votos", 0L));
+
+                Map<String, Object> dados = new HashMap<>();
+                dados.put("pokemonId", c.pokemonId());
+                dados.put("partidoId", item.partidoId());
+                dados.put("cargo", c.cargo());
+                dados.put("numero", c.numero());
+                dados.put("ativo", true);
+                dados.put("votos", 0L);
+
+                lote.set(candidatosRef.document(c.pokemonId()), dados);
             }
+
+            for (String id : removidos) {
+                lote.delete(candidatosRef.document(id));
+            }
+
             lote.commit().get(TIMEOUT, TimeUnit.SECONDS);
-            System.out.printf("CADASTRO: %d criados e %d preservados.%n", pendentes.size(), preservados);
+
+            System.out.printf(
+                    "\nSUBSTITUICAO CONCLUIDA: %d candidatos gravados e %d documentos antigos removidos.%n",
+                    pendentes.size(), removidos.size());
         } finally {
             db.close();
             app.delete();
         }
     }
-
     private static List<Linha> lerArquivo(Path arquivo) throws Exception {
         List<String> linhas = Files.readAllLines(arquivo, StandardCharsets.UTF_8);
         if (linhas.isEmpty() || !"pokemonId,cargo,numero".equals(linhas.get(0).strip())) {

@@ -178,6 +178,10 @@ public class VoterController {
         String candidateName = null;
         String partyName = null;
         String imageUrl = null;
+        
+        if (VotingServer.VEREADOR.equals(currentCargo) && digits.length() >= 2){
+            partyName = server.requestParty(digits.substring(0, 2)).orElse(null);
+        }
 
         if (isBlankVote) {
             headline = "VOTO EM BRANCO";

@@ -138,13 +138,13 @@ public class VotingScreen extends JPanel {
         paintBrand(g2);
     }
 
+    
     private void paintVoting(Graphics2D g2, VotingScreenModel.Voting v) {
         paintProgress(g2, v.step());
 
         boolean blank = "VOTO EM BRANCO".equals(v.headline());
         boolean wrongNumber = "VOTO NULO".equals(v.headline());
         boolean candidate = v.candidateName() != null;
-        boolean majoritarian = "Prefeito".equalsIgnoreCase(v.cargoLabel());
 
         // SEU VOTO PARA / Cargo
         g2.setColor(INK);
@@ -163,13 +163,12 @@ public class VotingScreen extends JPanel {
             if (candidate) {
                 int y = 266;
                 y = paintField(g2, "Nome:", v.candidateName(), y);
-                if (v.partyName() != null) y = paintField(g2, "Partido:", v.partyName(), y);
-                if (majoritarian && v.viceName() != null) paintField(g2, "Vice-Prefeito:", v.viceName(), y);
+
+                if (v.partyName() != null) {
+                    y = paintField(g2, "Partido:", v.partyName(), y);
+                }
 
                 paintPhoto(g2, 622, 50, 142, 190, v.imageUrl(), v.cargoLabel());
-                if (majoritarian) {
-                    paintPhoto(g2, 652, 272, 90, 120, v.viceImageUrl(), "Vice-Prefeito");
-                }
             }
             else if (wrongNumber) {
                 g2.setColor(INK);
@@ -196,6 +195,7 @@ public class VotingScreen extends JPanel {
 
         paintFooter(g2, v, blank);
     }
+
 
     // ==================== PEÇAS ====================
 

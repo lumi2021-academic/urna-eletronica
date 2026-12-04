@@ -1,0 +1,63 @@
+                1a. VIA
+
+           Justiça Eleitoral
+
+       Boletim de Urna - PARCIAL
+         (votação em andamento)
+
+        Eleições municipais 2026
+              (03/12/2026)
+
+Eleitores aptos                       10
+Abertura                        16:45:49
+Emitido em                      16:48:48
+
+========================================
+
+----------------PREFEITO----------------
+Nome do candidato       Num cand   Votos
+RATICATE                      10       0
+PRIMEAPE                      11       0
+VENUSAUR                      12       0
+CHARIZARD                     13       0
+BLASTOISE                     14       0
+RAICHU                        15       0
+ARBOK                         16       0
+DUGTRIO                       17       0
+GOLEM                         18       0
+BUTTERFREE                    19       0
+GENGAR                        20       0
+ALAKAZAM                      21       0
+JYNX                          22       0
+DRAGONITE                     23       0
+CLEFABLE                      24       0
+----------------------------------------
+Votos válidos                          0
+Votos em branco                        1
+Votos nulos                            0
+Total                                  1
+
+----------------VEREADOR----------------
+Nome do candidato       Num cand   Votos
+RATTATA                    10019       0
+MANKEY                     11056       0
+BULBASAUR                  12001       0
+CHARMANDER                 13004       0
+SQUIRTLE                   14007       0
+PIKACHU                    15025       0
+EKANS                      16023       0
+DIGLETT                    17050       0
+GEODUDE                    18074       0
+CATERPIE                   19010       0
+GASTLY                     20092       0
+ABRA                       21063       0
+ARTICUNO                   22144       0
+DRATINI                    23147       0
+CLEFAIRY                   24035       0
+----------------------------------------
+Votos válidos                          0
+Votos em branco                        1
+Votos nulos                            0
+Total                                  1
+
+========================================
