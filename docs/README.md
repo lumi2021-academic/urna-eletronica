@@ -1,5 +1,12 @@
 # Urna Eletrônica
 
+Adrian Mauricio [@maumau-uw](https://github.com/maumau-uw) \
+Caio Romão [@proxy-proxy](https://github.com/proxy-proxy) \
+Caique Augusto [@Augusto-Caique](https://github.com/Augusto-Caique) \
+Jackson Vieira [@jacksonfvsantos](https://github.com/Jacksonfvsantos) \
+Leonardo Arujo [@lumi2021](https://github.com/lumi2021) \
+Quelven Gustavo [@Quelven-Gustavo](https://github.com/Quelven-Gustavo)
+
 Urna eletrônica de votação municipal (vereador e prefeito)
 Projeto escrito em Java 21, com interface em Swing. Usa firebase para obter dados de candidatos e eleitores, assim como armazenar os dados da votação.
 
