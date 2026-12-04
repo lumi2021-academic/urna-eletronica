@@ -1,4 +1,4 @@
-package com.lumi2021.urna.firebase.backend;
+package com.ec_2025_1.urna.firebase.backend;
 
 public final class ValidacaoEleitoral {
     private ValidacaoEleitoral() { }

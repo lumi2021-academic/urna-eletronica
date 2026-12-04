@@ -1,16 +1,17 @@
                 1a. VIA
-
-           Justiça Eleitoral
-
+       Justiça Eleitoral Pokemon
+                SALVADOR
        Boletim de Urna - PARCIAL
          (votação em andamento)
-
         Eleições municipais 2026
-              (03/12/2026)
-
+              (04/12/2026)
+Município                          38490
+                SALVADOR
+Zona Eleitoral                         1
+Sessão Eleitoral                       1
 Eleitores aptos                       10
-Abertura                        16:45:49
-Emitido em                      16:48:48
+Abertura                        17:07:27
+Emitido em                      17:07:40
 
 ========================================
 
@@ -59,5 +60,14 @@ Votos válidos                          0
 Votos em branco                        1
 Votos nulos                            0
 Total                                  1
-
-========================================
+============== BU DIGITAL ==============
+--------------- 01 / 02 ----------------
+--------------- 02 / 02 ----------------
+========= CERTIFICADO DIGITAL ==========
+--------------- 01 / 01 ----------------
+ASSINATURA DIGITAL:
+AH5ScnPBM7H1FTzcankGAy-zh5nqzWNU5RoUwbRg
+DAjIUj6sijqxddSpvggESTs0QufG75pjut08upvn
+rW5j6xVX8OgQgzqQZ2jJbf0Z9YDpgfiirh4n1ExT
+2gYMCUcr1PSY4TCvTrtcvzxv5zryEZbqRNPoZpAM
+3pZqcF9Hq3Q

@@ -350,15 +350,3 @@ gradle importarPokemons --args="--gravar"
 | `eleicoes/{id}/apuracao/{VEREADOR\|PREFEITO}`            | Contadores: `validos`, `brancos`, `nulos`, `total`.                                                                |
 | `eleicoes/{id}/votacoes/{sessaoId}`                      | Sessão de voto: `status` (`PENDENTE`, depois `CONCLUIDA`) e `expiraEm` (10 minutos). Sem identificação do eleitor. |
 | `partidos`, `eleitores`, `numerosCandidatos`, `pokemons` | Cadastros usados no snapshot inicial e pelos importadores.                                                         |
-
----
-
-## 6. Segurança e limitações conhecidas
-
-- **Título de debug `000000000000`.** O `InMemoryElectorRepository` o aceita sempre como válido, e ele é o título do presidente por padrão. Qualquer pessoa pode se liberar com ele e encerrar a votação. **Remova antes de uso real** e defina `PRESIDENTE_ID`.
-- **Quem já votou fica só em memória.** Se a urna reiniciar no meio da votação, o mesmo eleitor pode votar de novo. Isso é consequência do voto anônimo (o Firestore não sabe quem votou).
-- **Token na tela.** O QR Code do modo embarcado leva o token. Quem vê a tela da urna e escaneia consegue abrir o terminal do mesário enquanto ele estiver desconectado.
-- **Falha após o envio.** Se a confirmação do Firestore se perder depois de gravar o voto, uma nova tentativa pode falhar com "sessão já concluída". O mesário cancela a liberação nesse caso.
-- **A eleição não é marcada como encerrada** no Firestore ao fechar a votação. Só o boletim é gerado.
-- **Pasta `integration/`.** Os clientes HTTP antigos (`Firebase*Client`) não são usados.
-- **Terminal dos resultados do modo embarcado** não faz parte deste repositório.

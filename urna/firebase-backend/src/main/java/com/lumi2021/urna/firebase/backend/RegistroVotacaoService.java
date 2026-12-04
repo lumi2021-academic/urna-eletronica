@@ -1,4 +1,4 @@
-package com.lumi2021.urna.firebase.backend;
+package com.ec_2025_1.urna.firebase.backend;
 
 import com.google.cloud.Timestamp;
 import com.google.cloud.firestore.CollectionReference;
@@ -17,7 +17,7 @@ import java.util.UUID;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 
-import static com.lumi2021.urna.firebase.backend.ValidacaoVotacao.VotacaoException;
+import static com.ec_2025_1.urna.firebase.backend.ValidacaoVotacao.VotacaoException;
 
 /** Registra votos sem associar as escolhas a identidade do eleitor. */
 public final class RegistroVotacaoService {

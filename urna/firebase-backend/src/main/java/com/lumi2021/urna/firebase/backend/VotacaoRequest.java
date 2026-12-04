@@ -1,4 +1,4 @@
-package com.lumi2021.urna.firebase.backend;
+package com.ec_2025_1.urna.firebase.backend;
 
 import java.util.List;
 
